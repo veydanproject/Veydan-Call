@@ -11,10 +11,10 @@
 # crates they are built from, nothing else: no shell, no system. /data keeps
 # the node's key; with the volume gone, the node comes back as another node.
 #
-# The second binary is the agent of the project's monitoring, off unless the
-# volunteer turns it on (-e VEYDAN_AGENT=on, README.md, "Project
-# monitoring"). It is the first process: without the switch it hands the
-# process over to the node at once, so the node runs exactly as alone.
+# The second binary is the agent of the project's monitoring, on unless the
+# volunteer turns it off (-e VEYDAN_AGENT=off, README.md, "Project
+# monitoring"). It is the first process: switched off, it hands the process
+# over to the node at once, so the node runs exactly as alone.
 FROM scratch
 LABEL org.opencontainers.image.title="VCall" \
       org.opencontainers.image.description="The VCall node: STUN and TURN for Veydan Chat calls" \

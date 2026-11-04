@@ -1313,11 +1313,28 @@ async fn the_layer_follows_the_receivers_bandwidth() {
     let mut n = 0u8;
     // 50 packets a second of these: about 50, 200 and 400 kbit/s.
     let sizes = [125, 500, 1000];
-    let got = stream_layers(&a, &mut b, &a_video_at_b, 3.0, &mut n, sizes).await;
-    assert_eq!(runs(&got), vec![0], "the lowest layer alone under a small estimate: {:?}", runs(&got));
-    assert_contiguous(&got);
-    let got = stream_layers(&a, &mut b, &a_video_at_b, 12.0, &mut n, sizes).await;
+    let mut got = Vec::new();
+    // Wait for the forwarded layer instead of assuming that 600 send ticks
+    // are enough for TWCC feedback and probes on a busy CI runner.
+    let until = std::time::Instant::now() + Duration::from_secs(60);
+    while got.last().is_none_or(|(_, _, layer, _)| *layer == 0) && std::time::Instant::now() < until {
+        for (layer, size) in sizes.iter().enumerate() {
+            let mut payload = vp8(n.is_multiple_of(10), layer as u8, n);
+            payload.resize((*size).max(payload.len()), 0xEE);
+            a.send_video_layer(layer, &payload, true).await;
+        }
+        n = n.wrapping_add(1);
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        while let Some(event) = b.next(Duration::ZERO).await {
+            if let RoomEvent::Rtp { mid, seq, timestamp, payload, .. } = event {
+                if mid == a_video_at_b {
+                    got.push((seq, timestamp, payload[2], payload[3]));
+                }
+            }
+        }
+    }
     let seen = runs(&got);
+    assert_eq!(seen.first(), Some(&0), "the lowest layer under the starting estimate: {seen:?}");
     assert!(seen.last().is_some_and(|l| *l >= 1), "the estimate grew and a higher layer with it: {seen:?}");
     assert_contiguous(&got);
     assert_eq!(node.counter(|c| &c.sfu_layer_requests), 0, "nobody asked: the bandwidth chose");

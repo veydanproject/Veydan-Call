@@ -3086,6 +3086,39 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn measured_layers_stay_low_until_the_receivers_estimate_grows() {
+        let now = Instant::now();
+        let mut room = bench(3, 100).await;
+        seat(&mut room, 1, now);
+        seat(&mut room, 2, now);
+        declares(&mut room, 1, MediaKind::Video, layered([Some(50_000), Some(200_000), Some(400_000)], now), now);
+        let receiver = at(&room, 2);
+
+        room.plan_layers(receiver, now);
+        assert_eq!(tx(&room, 2, 1).target, Some(0), "the starting estimate only carries the lowest layer");
+
+        // A keyframe has arrived and the stream is already on layer 0.
+        let track = &mut room.participants[receiver].tx_tracks[0];
+        track.current = Some(0);
+        track.target = None;
+        track.switched_at = now;
+
+        let later = now + Duration::from_secs(5);
+        let sender = at(&room, 1);
+        for layer in &mut room.participants[sender].rx_tracks[0].layers {
+            layer.rate.window_start = later;
+        }
+        room.participants[receiver].bwe = Some(100_000);
+        room.plan_layers(receiver, later);
+        assert_eq!(tx(&room, 2, 1).current, Some(0));
+        assert_eq!(tx(&room, 2, 1).target, None, "measured higher layers must not fit the low estimate");
+
+        room.participants[receiver].bwe = Some(700_000);
+        room.plan_layers(receiver, later);
+        assert_eq!(tx(&room, 2, 1).target, Some(2), "a higher estimate should request a higher layer");
+    }
+
+    #[tokio::test]
     async fn a_target_waiting_for_its_keyframe_is_asked_for_again() {
         let t0 = Instant::now();
         let mut room = bench(3, 2500).await;
