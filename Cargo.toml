@@ -8,13 +8,15 @@
 # Who a node is (its id, the TLS pin) is not made up here: it is the same as
 # for a bridge, the crate vlink-proto of VLink, next to this folder (../link).
 # In the node's own repository the path becomes a git dependency on the
-# public VLink at a tag, as it is for the hub.
+# public VLink at a tag, as it is for the hub. What a node tells the registry
+# and the list of nodes it gives out is registry-proto of Veydan Common
+# (../common), the one copy the hub and the client read too.
 [workspace]
 resolver = "2"
 members = ["crates/vcall-proto", "crates/vcall"]
 
 [workspace.package]
-version = "0.1.3"
+version = "0.1.4"
 edition = "2021"
 rust-version = "1.87"
 publish = false
@@ -25,7 +27,11 @@ license-file = "LICENSE"
 
 [workspace.dependencies]
 vcall-proto = { path = "crates/vcall-proto" }
-vlink-proto = { git = "https://github.com/veydanproject/Veydan-Link", tag = "v0.3.5" }
+vlink-proto = { git = "https://github.com/veydanproject/Veydan-Link", tag = "v0.4.0" }
+# What a node tells the registry and the list it gives out (registry-proto),
+# and who a node is (veydan-node): Veydan Common, next to this folder.
+registry-proto = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.0" }
+veydan-node = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.0" }
 
 anyhow = "1"
 bytes = "1"

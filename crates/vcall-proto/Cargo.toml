@@ -9,13 +9,14 @@ authors.workspace = true
 license-file.workspace = true
 
 [dependencies]
-# The envelope of a signed list and the delegation of the list key are
-# the bridges' (`vlink_proto::list`): a node checks the registry's list of
-# nodes as a client checks its list of bridges, under a context of its own.
-vlink-proto = { workspace = true }
-# Ed25519 and SHA-256: a report to the registry is signed by the node's
-# key, and the registry checks it against the node's id.
+# What a node tells the registry and the list of nodes it gives out: the
+# one copy the registry and the client read too (Veydan Common). Who a node
+# is (its id, hex, the signed lists) is veydan-node.
+registry-proto = { workspace = true }
+veydan-node = { workspace = true }
+# Ed25519: the word of a node in the cascade (`rooms::UplinkWord`).
 ring = { workspace = true }
 serde = { workspace = true }
+
+[dev-dependencies]
 serde_json = { workspace = true }
-thiserror = { workspace = true }

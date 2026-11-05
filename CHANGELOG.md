@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4 (2026-11-04): VLink 0.4.0 underneath, Veydan Common
+
+- Built on VLink 0.4.0 and, through it, on the crates of Veydan Common
+  (`services/common`): the node identity (`NodeId`, the pinned TLS, the
+  h2 streams) and the signed lists moved there. Nothing the node does
+  changed; the image is the same program. The registration and the list of
+  nodes (`vcall-proto::register`, `::list`) are `registry-proto::call`, the
+  one copy the node, the registry and the client share.
+
 ## 0.1.3 (2026-11-04): the monitoring agent is on by default
 
 - The agent of the project's monitoring in the image now runs unless you

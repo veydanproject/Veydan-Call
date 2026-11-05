@@ -26,7 +26,7 @@ const RETRY: Duration = Duration::from_secs(30);
 pub struct Registrar {
     /// The registry, `https://host/vlink`.
     pub registry: String,
-    pub id: String,
+    pub id: vlink_proto::BridgeId,
     /// The node's key, which signs every report.
     pub key: Ed25519KeyPair,
     pub public_ip: IpAddr,
@@ -47,14 +47,14 @@ pub struct Registrar {
 impl Registrar {
     /// Reports for as long as the node runs.
     pub async fn run(self) {
-        let mut known: Option<String> = None;
+        let mut known = None;
         tokio::time::sleep(Duration::from_secs(2)).await;
         loop {
             let settled = match self.report().await {
                 Ok(reply) => {
-                    if known.as_deref() != Some(reply.state.as_str()) {
+                    if known != Some(reply.state) {
                         tracing::info!(registry = %self.registry, state = %reply.state, addr = %reply.addr, "registry knows this node");
-                        known = Some(reply.state.clone());
+                        known = Some(reply.state);
                     }
                     !reply.is_new()
                 }
@@ -78,7 +78,7 @@ impl Registrar {
         let mbps = (bytes * 8 / self.handle.started.elapsed().as_secs().max(1) / 1_000_000) as u32;
         let mut r = Registration {
             v: vcall_proto::register::REGISTRATION_VERSION,
-            id: self.id.clone(),
+            id: self.id,
             ip: Some(self.public_ip),
             control_port: self.control_port,
             turn_port: self.turn_port,

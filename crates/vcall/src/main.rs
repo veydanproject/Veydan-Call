@@ -468,7 +468,7 @@ async fn run_node(args: NodeArgs) -> anyhow::Result<()> {
         (Some(registry), false) => {
             let registrar = Registrar {
                 registry: registry.clone(),
-                id: id.to_string(),
+                id,
                 key: signing_key,
                 public_ip,
                 control_port: args.public_port.unwrap_or(addrs.control.port()),

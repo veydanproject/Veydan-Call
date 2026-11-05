@@ -1469,7 +1469,7 @@ async fn the_node_reports_to_the_registry_under_its_key() {
     let (registry, got) = fake_registry(r#"{"state":"new","addr":"203.0.113.7:8443"}"#).await;
     let registrar = vcall::register::Registrar {
         registry,
-        id: id.to_string(),
+        id,
         key,
         public_ip: "203.0.113.7".parse().unwrap(),
         control_port: 8443,
@@ -1495,7 +1495,7 @@ async fn the_node_reports_to_the_registry_under_its_key() {
     assert_eq!(report.verify(vcall::turn::unix_now(), 300), Ok(()));
     assert_eq!(report.well_formed(), Ok(()));
     assert_eq!(report.v, vcall_proto::register::REGISTRATION_VERSION);
-    assert_eq!(report.id, id.to_string());
+    assert_eq!(report.id, id);
     assert_eq!(report.ip, Some("203.0.113.7".parse().unwrap()));
     assert_eq!((report.control_port, report.turn_port, report.sfu_port), (8443, 3478, 3479));
     assert_eq!(report.version, vcall::VERSION);
@@ -2177,7 +2177,7 @@ async fn tracks_until(at: &mut RoomClient, ids: &[u32]) -> std::collections::Has
 
 // ---- the trust of the cascade: the registry's list -----------------------------
 
-use ring::signature::{Ed25519KeyPair, KeyPair};
+use ring::signature::Ed25519KeyPair;
 use vcall::trust::{ListFetcher, Trust};
 use vcall_proto::list::{self, CallList, CallNode};
 use vlink_proto::sign::Signer;
@@ -2224,18 +2224,18 @@ async fn fake_list_registry(answer: String) -> String {
 
 /// A complete list naming `ids`, signed by `list_key` under `root`'s
 /// delegation, as the registry sends it.
-fn signed_list(root: &Signer, list_key: &Ed25519KeyPair, ids: &[NodeId], now: u64) -> String {
-    let delegation = root.delegate(&vcall_proto::register::hex(list_key.public_key().as_ref()), now + 86_400);
+fn signed_list(root: &Signer, list_key: &Signer, ids: &[NodeId], now: u64) -> String {
+    let delegation = root.delegate(&list_key.public_hex(), now + 86_400);
     let nodes = ids
         .iter()
         .map(|id| CallNode {
-            node: format!("203.0.113.7:8443#{id}"),
+            node: format!("203.0.113.7:8443#{id}").parse().unwrap(),
             turn_port: 3478,
             sfu_port: 3479,
             region: "eu".into(),
             caps: vec!["stun".into(), "turn".into(), "sfu".into(), "cascade".into()],
             class: list::CLASS_VOLUNTEER.into(),
-            state: Some(list::State::Active),
+            state: list::State::Active,
             load: 0.01,
         })
         .collect();
@@ -2261,7 +2261,7 @@ async fn nodes_on_the_registrys_list_hold_seats_without_the_quota_and_registry_m
     let error = |r: Result<RoomClient, (u16, Refusal)>| r.err().map(|(s, r)| (s, r.error)).expect("refused");
 
     let root = Signer::from_pkcs8(&pkcs8()).unwrap();
-    let list_key = Ed25519KeyPair::from_pkcs8(&pkcs8()).unwrap();
+    let list_key = Signer::from_pkcs8(&pkcs8()).unwrap();
     let now = vcall::turn::unix_now();
     let registry = fake_list_registry(signed_list(&root, &list_key, &[own.id], now)).await;
     let cache = dir.join(vcall::trust::LIST_FILE);

@@ -30,6 +30,7 @@ use rustls::{ClientConfig, ServerConfig};
 use vlink_proto::pin;
 
 pub use vlink_proto::tls::Identity;
+use vlink_proto::tls::IdentityExt;
 /// The node's id: what a client pins. Printed as 64 hex characters.
 pub type NodeId = vlink_proto::BridgeId;
 /// `address:port#id`: all a client needs to reach a node.

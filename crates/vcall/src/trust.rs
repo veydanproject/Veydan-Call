@@ -172,7 +172,7 @@ impl ListFetcher {
     fn take(&self, text: &str) -> anyhow::Result<usize> {
         let signed: SignedList = serde_json::from_str(text)?;
         let list = list::verify_list(&signed, &self.root_hex, unix_now())?;
-        let ids: HashSet<String> = list.nodes.iter().filter_map(|n| n.id()).map(|id| id.to_ascii_lowercase()).collect();
+        let ids: HashSet<String> = list.nodes.iter().map(|n| n.id().to_string()).collect();
         let n = ids.len();
         self.trust.set_listed_until(ids, list.expires_at);
         Ok(n)

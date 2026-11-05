@@ -212,12 +212,12 @@ impl UplinkWord {
     /// As the home: is this the word of the node `node`, for this pass in
     /// this room, made within `skew` seconds of `now`?
     pub fn verify(&self, home_id: &str, room_id: &str, proxy_token: &str, now: u64, skew: u64) -> Result<(), Unsigned> {
-        let key: [u8; 32] = unhex(&self.key).and_then(|k| k.try_into().ok()).ok_or(Unsigned::Key)?;
+        let key: [u8; 32] = unhex(&self.key).ok().and_then(|k| k.try_into().ok()).ok_or(Unsigned::Key)?;
         if id_of_key(&key) != self.node {
             return Err(Unsigned::Key);
         }
         UnparsedPublicKey::new(&ED25519, &key)
-            .verify(&Self::message(home_id, room_id, proxy_token, self.ts), &unhex(&self.sig).ok_or(Unsigned::Signature)?)
+            .verify(&Self::message(home_id, room_id, proxy_token, self.ts), &unhex(&self.sig).map_err(|_| Unsigned::Signature)?)
             .map_err(|_| Unsigned::Signature)?;
         if self.ts.abs_diff(now) > skew {
             return Err(Unsigned::Clock);

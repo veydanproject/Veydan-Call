@@ -1174,6 +1174,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "registry-proto"
+version = "0.1.0"
+source = "git+https://github.com/veydanproject/Veydan-Common?tag=v0.1.0#d3c9b2cc6eae443ddc557e32fc8beb2ed2e5d763"
+dependencies = [
+ "ring",
+ "rustls",
+ "rustls-webpki",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "veydan-node",
+]
+
+[[package]]
 name = "rfc6979"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1735,7 +1749,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "vcall"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1762,13 +1776,13 @@ dependencies = [
 
 [[package]]
 name = "vcall-proto"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
+ "registry-proto",
  "ring",
  "serde",
  "serde_json",
- "thiserror",
- "vlink-proto",
+ "veydan-node",
 ]
 
 [[package]]
@@ -1778,9 +1792,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
-name = "vlink-proto"
-version = "0.3.5"
-source = "git+https://github.com/veydanproject/Veydan-Link?tag=v0.3.5#bb3fd62fce63ceba172f6af8a5c5c534177a9e32"
+name = "veydan-node"
+version = "0.1.0"
+source = "git+https://github.com/veydanproject/Veydan-Common?tag=v0.1.0#d3c9b2cc6eae443ddc557e32fc8beb2ed2e5d763"
 dependencies = [
  "bytes",
  "h2",
@@ -1792,6 +1806,25 @@ dependencies = [
  "serde_json",
  "thiserror",
  "tokio",
+]
+
+[[package]]
+name = "vlink-proto"
+version = "0.4.0"
+source = "git+https://github.com/veydanproject/Veydan-Link?tag=v0.4.0#051935e628c76b12baf445f463e29723ef15ec9a"
+dependencies = [
+ "bytes",
+ "h2",
+ "http",
+ "registry-proto",
+ "ring",
+ "rustls",
+ "rustls-webpki",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "veydan-node",
 ]
 
 [[package]]
