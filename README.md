@@ -144,7 +144,7 @@ Nothing more is asked of you. In order:
    it is, and says so again every five minutes.
 3. The registry checks that the node answers at its address, with its key,
    and lists of what it can do only what that check showed.
-4. The network may hold a new node until its owner approves it.
+4. The network may hold a new node until it is approved.
 5. After ten minutes without a failed check the node is given to the apps.
    They choose the nearest nodes that are not full.
 
@@ -252,7 +252,7 @@ out yourself and which a group may keep in its settings; and an
 ```
 vcall ctl --socket /run/vcall/ctl.sock invite --label "Anna's phone"
 veydan://call-node/<id>?a=<ip>%3A443&t=<token>
-good for 1 device until 2026-10-16 10:00 UTC (unix 1792000000); label: Anna's phone
+good for 1 device until 2027-01-15 10:00 UTC (unix 1800007200); label: Anna's phone
 ```
 
 Give the first line to the person. Opened in Veydan Chat, the link reaches
@@ -270,8 +270,7 @@ vcall ctl --socket /run/vcall/ctl.sock revoke <hash>        an invitation withdr
 ```
 
 A private node starts without keys, as long as it has its control socket:
-make the first invitation after it is up. Guessing a token gets an address
-ten tries an hour. A device's credentials open everything a key opens:
+make the first invitation after it is up. A device's credentials open everything a key opens:
 TURN credentials, rooms, and the cascade through this node.
 
 ## Trust and the registry
@@ -365,8 +364,9 @@ participants over UDP and TCP). The static Linux binary: `make release` →
 
 ## License
 
-PolyForm Perimeter 1.0.1 — see `LICENSE`, and `LICENSE-SUMMARY.md` for a
-plain-language summary. The notices of the crates the node is built from
+AGPL-3.0-only (the GNU Affero General Public License, version 3) — see
+`LICENSE`, `NOTICE.md` for the copyright, the additional terms and the
+commercial licence, and `LICENSE-SUMMARY.md` for a plain-language summary. The notices of the crates the node is built from
 are in `THIRD-PARTY-LICENSES.md`.
 
 Copyright © 2026 Veydan Project

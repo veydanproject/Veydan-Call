@@ -57,7 +57,16 @@ fn config() -> Config {
     }
 }
 
+/// A load test: twenty participants and a TURN stream over real UDP for
+/// four seconds, held to rates (so many packets in the time, under 1 %
+/// lost, nothing dropped at the node's socket or queue). Those are what a
+/// machine of its own gives, not a runner shared with the rest of the
+/// workspace's tests: there, with the CPU taken by others, it fell short
+/// of the participants it counts, half its video streams never started,
+/// and audio lost more than 1 %. So it is left out of the ordinary run and runs
+/// alone: `cargo test --locked -p vcall --test load -- --ignored`.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "a load test held to rates: run alone on a quiet machine (cargo test -p vcall --test load -- --ignored)"]
 async fn participants_in_two_rooms_and_a_turn_stream_count_what_the_node_forwards() {
     let node = Node::bind(config()).await.unwrap();
     let reference = NodeRef { addr: node.addrs().unwrap().control, id: node.id(), sni: None };

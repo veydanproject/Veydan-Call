@@ -21,7 +21,7 @@ use str0m::channel::ChannelId;
 use str0m::format::Codec;
 use str0m::media::{Direction, MediaKind, Mid, Rid, Simulcast, SimulcastLayer};
 use str0m::net::{Protocol, Receive, TcpType, Transmit};
-use str0m::rtp::{ExtensionValues, RtpWrite, SeqNo, Ssrc};
+use str0m::rtp::{Extension, ExtensionValues, RtpWrite, SeqNo, Ssrc};
 use str0m::{Candidate, Event, Input, Output, Rtc};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpStream, UdpSocket};
@@ -85,11 +85,16 @@ pub struct JoinOptions {
     /// credentials of a device the node made (id, secret).
     pub access_key: Option<String>,
     pub device: Option<(String, String)>,
+    /// Transport-wide congestion control feedback (TWCC), on as with
+    /// libwebrtc. Off, the node has no estimate of the way to this client
+    /// and keeps its starting one for good: a test of the layers a
+    /// receiver asks for, apart from what a busy host does to the estimate.
+    pub twcc: bool,
 }
 
 impl Default for JoinOptions {
     fn default() -> Self {
-        Self { video: false, layers: Vec::new(), transport: SfuTransport::Udp, home: None, access_key: None, device: None }
+        Self { video: false, layers: Vec::new(), transport: SfuTransport::Udp, home: None, access_key: None, device: None, twcc: true }
     }
 }
 
@@ -224,7 +229,15 @@ impl RoomClient {
         };
 
         crate::sfu::init_crypto();
-        let mut rtc = Rtc::builder().set_rtp_mode(true).clear_codecs().enable_opus(true, false).enable_vp8(true).build(Instant::now());
+        let mut builder = Rtc::builder().set_rtp_mode(true).clear_codecs().enable_opus(true, false).enable_vp8(true);
+        if !options.twcc {
+            // The standard map without the transport-wide sequence number.
+            builder = builder.clear_extension_map();
+            for (id, ext) in [(1, Extension::AudioLevel), (2, Extension::AbsoluteSendTime), (4, Extension::RtpMid), (10, Extension::RtpStreamId), (11, Extension::RepairedRtpStreamId), (13, Extension::VideoOrientation)] {
+                builder = builder.set_extension(id, ext);
+            }
+        }
+        let mut rtc = builder.build(Instant::now());
         rtc.add_local_candidate(candidate);
         let mut change = rtc.sdp_api();
         let audio_mid = change.add_media(MediaKind::Audio, Direction::SendOnly, Some("me".into()), None, None);

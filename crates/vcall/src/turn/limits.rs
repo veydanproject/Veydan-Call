@@ -133,13 +133,24 @@ mod tests {
 
     #[test]
     fn a_bucket_gives_a_second_of_bytes_then_waits() {
+        // A byte comes back every millisecond. What the bucket holds at a
+        // check is bounded by the time since it was made, measured after
+        // the check: exact on a quiet host, looser only as far as a busy
+        // one stretches the test, and never wrong.
+        let made = Instant::now();
         let b = Bucket::new(1000);
         assert!(b.take(600));
         assert!(b.take(400));
-        assert!(!b.take(1), "empty now");
+        let left = b.take(1);
+        assert!(!left || made.elapsed() >= Duration::from_millis(1), "empty now");
+        // The sleep is what is measured, not a guess of how long something
+        // takes: it never ends early, so sixty bytes at least came back.
         std::thread::sleep(Duration::from_millis(60));
-        assert!(b.take(40), "about 60 bytes came back");
-        assert!(!b.take(500));
+        let came_back = b.take(40);
+        assert!(came_back, "sixty milliseconds bring sixty bytes back");
+        // Five hundred more are there only after another half second.
+        let more = b.take(500);
+        assert!(!more || made.elapsed() >= Duration::from_millis(540), "{:?}", made.elapsed());
         assert!(Bucket::new(0).take(usize::MAX / 2), "no limit");
         assert!(!Bucket::new(100).take(101), "more than the burst never fits");
     }

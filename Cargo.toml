@@ -16,22 +16,22 @@ resolver = "2"
 members = ["crates/vcall-proto", "crates/vcall"]
 
 [workspace.package]
-version = "0.1.4"
+version = "0.1.6"
 edition = "2021"
 rust-version = "1.87"
 publish = false
 authors = ["Veydan Project"]
-# PolyForm Perimeter 1.0.1, as the whole project: LICENSE is a copy of the
+# AGPL-3.0-only, as the whole project: LICENSE is a copy of the
 # monorepo's, here because this folder becomes the root of a repository.
 license-file = "LICENSE"
 
 [workspace.dependencies]
 vcall-proto = { path = "crates/vcall-proto" }
-vlink-proto = { git = "https://github.com/veydanproject/Veydan-Link", tag = "v0.4.0" }
+vlink-proto = { git = "https://github.com/veydanproject/Veydan-Link", tag = "v0.4.3" }
 # What a node tells the registry and the list it gives out (registry-proto),
 # and who a node is (veydan-node): Veydan Common, next to this folder.
-registry-proto = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.0" }
-veydan-node = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.0" }
+registry-proto = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.3" }
+veydan-node = { git = "https://github.com/veydanproject/Veydan-Common", tag = "v0.1.3" }
 
 anyhow = "1"
 bytes = "1"
@@ -51,9 +51,10 @@ serde_json = "1"
 socket2 = "0.6"
 # The SFU: ICE, DTLS, SRTP, RTP and SCTP without a media pipeline; in RTP
 # mode it hands packets over as they are, which is all a forwarder needs.
-# The crypto backend is the pure-Rust one: the release is a static musl
-# binary built with zig, and a C library of its own would be one more
-# thing to cross-build.
+# The crypto backend is the pure-Rust one. (aws-lc, a C library, is in
+# the build anyway and cross-builds with zig: rcgen of dimpl brings it, and
+# the hybrid post-quantum key exchange of the pinned TLS, veydan-node's
+# `pin::provider`, is aws-lc-rs's.)
 str0m = { version = "0.24.1", default-features = false, features = ["rust-crypto"] }
 thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time", "io-util", "fs"] }

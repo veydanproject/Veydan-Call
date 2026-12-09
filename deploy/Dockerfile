@@ -20,9 +20,9 @@ LABEL org.opencontainers.image.title="VCall" \
       org.opencontainers.image.description="The VCall node: STUN and TURN for Veydan Chat calls" \
       org.opencontainers.image.vendor="Veydan Project" \
       org.opencontainers.image.authors="Veydan Project" \
-      org.opencontainers.image.licenses="LicenseRef-PolyForm-Perimeter-1.0.1" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.source="https://github.com/veydanproject/Veydan-Call"
-# PolyForm Perimeter 1.0.1: whoever gets the image gets the terms with it.
+# AGPL-3.0-only: whoever gets the image gets the terms with it.
 COPY LICENSE /LICENSE
 # The notices of the crates the binary is built from.
 COPY THIRD-PARTY-LICENSES.md /THIRD-PARTY-LICENSES.md

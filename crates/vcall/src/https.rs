@@ -59,8 +59,9 @@ fn parse(url: &str) -> anyhow::Result<Address> {
 fn tls_config() -> anyhow::Result<ClientConfig> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
-    Ok(ClientConfig::builder_with_provider(provider)
+    // ring with the hybrid post-quantum key exchange first, as the pinned
+    // TLS of the nodes; a server of OpenSSL 3.5 (our nginx) agrees on it.
+    Ok(ClientConfig::builder_with_provider(vlink_proto::pin::provider())
         .with_safe_default_protocol_versions()?
         .with_root_certificates(roots)
         .with_no_client_auth())

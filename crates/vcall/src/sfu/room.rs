@@ -3225,14 +3225,18 @@ mod tests {
     /// the most, however many wait: the rest is for the media.
     #[tokio::test]
     async fn the_control_takes_a_quarter_of_the_queue_of_a_room() {
+        use std::future::Future as _;
+        // The six requests are polled here, each in turn: a poll takes a
+        // request as far as it can go until something answers it, so the
+        // places taken are counted when the polls return, with no while
+        // given to tasks to get there.
         let (tx, mut rx) = RoomSender::channel(8);
-        let asks: Vec<_> = (0..6)
-            .map(|_| {
-                let tx = tx.clone();
-                tokio::spawn(async move { tx.ask(|reply| RoomInput::Token { admin_token: "x".into(), reply }).await })
-            })
-            .collect();
-        tokio::time::sleep(Duration::from_millis(100)).await;
+        let ask = |tx: RoomSender| Box::pin(async move { tx.ask(|reply| RoomInput::Token { admin_token: "x".into(), reply }).await });
+        let mut asks: Vec<_> = (0..6).map(|_| ask(tx.clone())).collect();
+        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+        for ask in &mut asks {
+            assert!(ask.as_mut().poll(&mut cx).is_pending(), "no answer yet");
+        }
         let queued = 8 - tx.tx.capacity();
         assert_eq!(queued, 2, "two of eight places for six requests");
         // The media has the rest of the places.
@@ -3243,8 +3247,13 @@ mod tests {
         // A request answered gives its place to the next.
         let Some(RoomInput::Token { reply, .. }) = rx.recv().await else { panic!("a token request first") };
         let _ = reply.send(Err(RoomError::BadToken));
-        tokio::time::sleep(Duration::from_millis(100)).await;
-        assert!(asks.iter().any(|a| a.is_finished()));
+        assert!(matches!(asks[0].as_mut().poll(&mut cx), std::task::Poll::Ready(Err(RoomError::BadToken))));
+        assert!(asks[2].as_mut().poll(&mut cx).is_pending(), "the third waits for its answer");
+        assert_eq!(8 - tx.tx.capacity(), 8, "the third took the place the first left");
+        for ask in &mut asks[3..] {
+            assert!(ask.as_mut().poll(&mut cx).is_pending());
+        }
+        assert_eq!(tx.control.available_permits(), 0, "and the rest wait for a place of the control");
     }
 
     /// Text frames of a participant come at the pace of its bytes: the

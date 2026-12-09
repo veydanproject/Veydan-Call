@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.6 (2026-12-05): a post-quantum key exchange on the control port
+
+- Built on VLink 0.4.3 and Veydan Common 0.1.3: the TLS of the control
+  port (the control channel and TURN over TLS) and the node's HTTPS client
+  to the registry agree on the hybrid post-quantum key exchange
+  `X25519MLKEM768` with a client that offers it first (the apps of the
+  next release, the registry's dial-back); an app of an older version gets
+  X25519 as before, in one round trip. The DTLS of the rooms (the SFU) is
+  unchanged.
+
+## 0.1.5 (2026-11-28): the licence is the AGPL
+
+- VCall is free and open-source software under the GNU Affero General
+  Public License, version 3 (`AGPL-3.0-only`), like every part of Veydan:
+  `LICENSE` is the text, `NOTICE.md` holds the copyright, the additional
+  terms (the name and the logos stay with Veydan Project) and the commercial
+  licence, `LICENSE-SUMMARY.md` says it in short. The versions before this
+  one stay under the PolyForm Perimeter License 1.0.1.
+- Built on VLink 0.4.2 and Veydan Common 0.1.2, the same code under the
+  same licence. Nothing the node does changed; the image is the same
+  program.
+
 ## 0.1.4 (2026-11-04): VLink 0.4.0 underneath, Veydan Common
 
 - Built on VLink 0.4.0 and, through it, on the crates of Veydan Common
